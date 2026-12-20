@@ -1,0 +1,569 @@
+# Library API - all endpoints and every error case.
+#
+# HOW TO RUN
+#   IntelliJ : open this file, click the double-arrow at the top ("Run all requests in file")
+#              or the green arrow next to a single request. Run them TOP TO BOTTOM.
+#   VS Code  : install the "REST Client" extension, then click "Send Request" above each one.
+#
+# The app must be running on port 8080 and the tables from the SQL script must exist.
+# This file does not check status codes for you: compare each response with its
+# '# expect:' line (a different status means that endpoint has a bug).
+# Requests create their own data (and save the ids), and the last section deletes it again,
+# so the whole file can be run more than once. Each request says what status to expect.
+
+@baseUrl = http://localhost:8080
+
+### 1. Authors - GET all authors
+# expect: 200
+GET {{baseUrl}}/api/authors
+
+### 1. Authors - POST create author (201)
+# @name createAuthor
+# expect: 201
+POST {{baseUrl}}/api/authors
+Content-Type: application/json
+
+{
+  "name": "Test Author",
+  "country": "Egypt"
+}
+
+### 1. Authors - GET author by id (200)
+# expect: 200
+GET {{baseUrl}}/api/authors/{{createAuthor.response.body.$.id}}
+
+### 1. Authors - PUT update author (200)
+# expect: 200
+PUT {{baseUrl}}/api/authors/{{createAuthor.response.body.$.id}}
+Content-Type: application/json
+
+{
+  "name": "Test Author Updated",
+  "country": "Egypt"
+}
+
+### 1. Authors - ERROR 404 - GET author not found
+# expect: 404
+GET {{baseUrl}}/api/authors/9999
+
+### 1. Authors - ERROR 404 - PUT author not found
+# expect: 404
+PUT {{baseUrl}}/api/authors/9999
+Content-Type: application/json
+
+{
+  "name": "Ghost",
+  "country": "Egypt"
+}
+
+### 1. Authors - ERROR 404 - DELETE author not found
+# expect: 404
+DELETE {{baseUrl}}/api/authors/9999
+
+### 1. Authors - ERROR 404 - GET books of author not found
+# expect: 404
+GET {{baseUrl}}/api/authors/9999/books
+
+### 1. Authors - ERROR 400 - POST author with empty name
+# expect: 400
+POST {{baseUrl}}/api/authors
+Content-Type: application/json
+
+{
+  "name": "",
+  "country": "Egypt"
+}
+
+### 1. Authors - ERROR 400 - POST author with missing name
+# expect: 400
+POST {{baseUrl}}/api/authors
+Content-Type: application/json
+
+{
+  "country": "Egypt"
+}
+
+### 1. Authors - ERROR 400 - POST author with malformed JSON
+# expect: 400
+POST {{baseUrl}}/api/authors
+Content-Type: application/json
+
+{ "name": "Broken
+
+### 2. Books - GET all books
+# expect: 200
+GET {{baseUrl}}/api/books
+
+### 2. Books - POST create book, 3 copies (201)
+# @name createBook
+# expect: 201
+POST {{baseUrl}}/api/books
+Content-Type: application/json
+
+{
+  "title": "Test Book",
+  "isbn": "M{{$timestamp}}",
+  "publishedYear": 2020,
+  "copies": 3,
+  "authorId": {{createAuthor.response.body.$.id}}
+}
+
+### 2. Books - POST create book, 1 copy (201)
+# @name createSingleBook
+# expect: 201
+POST {{baseUrl}}/api/books
+Content-Type: application/json
+
+{
+  "title": "Single Copy Book",
+  "isbn": "S{{$timestamp}}",
+  "publishedYear": 2021,
+  "copies": 1,
+  "authorId": {{createAuthor.response.body.$.id}}
+}
+
+### 2. Books - GET book by id (200)
+# expect: 200
+GET {{baseUrl}}/api/books/{{createBook.response.body.$.id}}
+
+### 2. Books - PUT update book, keeps its own isbn (200)
+# expect: 200
+PUT {{baseUrl}}/api/books/{{createBook.response.body.$.id}}
+Content-Type: application/json
+
+{
+  "title": "Test Book (edited)",
+  "isbn": "{{createBook.response.body.$.isbn}}",
+  "publishedYear": 2020,
+  "copies": 3,
+  "authorId": {{createAuthor.response.body.$.id}}
+}
+
+### 2. Books - GET /authors/{id}/books (200)
+# expect: 200
+GET {{baseUrl}}/api/authors/{{createAuthor.response.body.$.id}}/books
+
+### 2. Books - ERROR 404 - GET book not found
+# expect: 404
+GET {{baseUrl}}/api/books/9999
+
+### 2. Books - ERROR 404 - PUT book not found
+# expect: 404
+PUT {{baseUrl}}/api/books/9999
+Content-Type: application/json
+
+{
+  "title": "Ghost",
+  "isbn": "VALID-ISBN-1",
+  "publishedYear": 2020,
+  "copies": 1,
+  "authorId": {{createAuthor.response.body.$.id}}
+}
+
+### 2. Books - ERROR 404 - DELETE book not found
+# expect: 404
+DELETE {{baseUrl}}/api/books/9999
+
+### 2. Books - ERROR 400 - POST book with empty title
+# expect: 400
+POST {{baseUrl}}/api/books
+Content-Type: application/json
+
+{
+  "title": "",
+  "isbn": "VALID-ISBN-1",
+  "publishedYear": 2020,
+  "copies": 1,
+  "authorId": {{createAuthor.response.body.$.id}}
+}
+
+### 2. Books - ERROR 400 - POST book with empty isbn
+# expect: 400
+POST {{baseUrl}}/api/books
+Content-Type: application/json
+
+{
+  "title": "No Isbn",
+  "isbn": "",
+  "publishedYear": 2020,
+  "copies": 1,
+  "authorId": {{createAuthor.response.body.$.id}}
+}
+
+### 2. Books - ERROR 400 - POST book with year 1449 (min is 1450)
+# expect: 400
+POST {{baseUrl}}/api/books
+Content-Type: application/json
+
+{
+  "title": "Too Old",
+  "isbn": "VALID-ISBN-1",
+  "publishedYear": 1449,
+  "copies": 1,
+  "authorId": {{createAuthor.response.body.$.id}}
+}
+
+### 2. Books - ERROR 400 - POST book with year 2101 (max is 2100)
+# expect: 400
+POST {{baseUrl}}/api/books
+Content-Type: application/json
+
+{
+  "title": "Too New",
+  "isbn": "VALID-ISBN-1",
+  "publishedYear": 2101,
+  "copies": 1,
+  "authorId": {{createAuthor.response.body.$.id}}
+}
+
+### 2. Books - ERROR 400 - POST book with 0 copies
+# expect: 400
+POST {{baseUrl}}/api/books
+Content-Type: application/json
+
+{
+  "title": "No Copies",
+  "isbn": "VALID-ISBN-1",
+  "publishedYear": 2020,
+  "copies": 0,
+  "authorId": {{createAuthor.response.body.$.id}}
+}
+
+### 2. Books - ERROR 404 - POST book with author id that does not exist
+# expect: 404
+POST {{baseUrl}}/api/books
+Content-Type: application/json
+
+{
+  "title": "Orphan",
+  "isbn": "O{{$timestamp}}",
+  "publishedYear": 2020,
+  "copies": 1,
+  "authorId": 9999
+}
+
+### 2. Books - ERROR 404 - PUT book with author id that does not exist
+# expect: 404
+PUT {{baseUrl}}/api/books/{{createBook.response.body.$.id}}
+Content-Type: application/json
+
+{
+  "title": "Test Book",
+  "isbn": "{{createBook.response.body.$.isbn}}",
+  "publishedYear": 2020,
+  "copies": 3,
+  "authorId": 9999
+}
+
+### 2. Books - ERROR 409 (rule 1) - POST book with duplicate isbn
+# expect: 409
+POST {{baseUrl}}/api/books
+Content-Type: application/json
+
+{
+  "title": "Copycat",
+  "isbn": "{{createBook.response.body.$.isbn}}",
+  "publishedYear": 2020,
+  "copies": 1,
+  "authorId": {{createAuthor.response.body.$.id}}
+}
+
+### 2. Books - ERROR 409 (rule 1) - PUT book to an isbn used by another book
+# expect: 409
+PUT {{baseUrl}}/api/books/{{createSingleBook.response.body.$.id}}
+Content-Type: application/json
+
+{
+  "title": "Single Copy Book",
+  "isbn": "{{createBook.response.body.$.isbn}}",
+  "publishedYear": 2021,
+  "copies": 1,
+  "authorId": {{createAuthor.response.body.$.id}}
+}
+
+### 3. Members - GET all members
+# expect: 200
+GET {{baseUrl}}/api/members
+
+### 3. Members - POST create member A (201)
+# @name createMemberA
+# expect: 201
+POST {{baseUrl}}/api/members
+Content-Type: application/json
+
+{
+  "name": "Test Member A",
+  "email": "member.a.{{$timestamp}}@example.com",
+  "joinedOn": "2026-12-20"
+}
+
+### 3. Members - POST create member B (201)
+# @name createMemberB
+# expect: 201
+POST {{baseUrl}}/api/members
+Content-Type: application/json
+
+{
+  "name": "Test Member B",
+  "email": "member.b.{{$timestamp}}@example.com",
+  "joinedOn": "2026-12-20"
+}
+
+### 3. Members - GET member by id (200)
+# expect: 200
+GET {{baseUrl}}/api/members/{{createMemberA.response.body.$.id}}
+
+### 3. Members - PUT update member (200)
+# expect: 200
+PUT {{baseUrl}}/api/members/{{createMemberA.response.body.$.id}}
+Content-Type: application/json
+
+{
+  "name": "Test Member A Updated",
+  "email": "{{createMemberA.response.body.$.email}}",
+  "joinedOn": "2026-12-20"
+}
+
+### 3. Members - ERROR 404 - GET member not found
+# expect: 404
+GET {{baseUrl}}/api/members/9999
+
+### 3. Members - ERROR 404 - PUT member not found
+# expect: 404
+PUT {{baseUrl}}/api/members/9999
+Content-Type: application/json
+
+{
+  "name": "Ghost",
+  "email": "ghost@example.com",
+  "joinedOn": "2026-12-20"
+}
+
+### 3. Members - ERROR 404 - DELETE member not found
+# expect: 404
+DELETE {{baseUrl}}/api/members/9999
+
+### 3. Members - ERROR 400 - POST member with empty name
+# expect: 400
+POST {{baseUrl}}/api/members
+Content-Type: application/json
+
+{
+  "name": "",
+  "email": "x@example.com",
+  "joinedOn": "2026-12-20"
+}
+
+### 3. Members - ERROR 400 - POST member with invalid email
+# expect: 400
+POST {{baseUrl}}/api/members
+Content-Type: application/json
+
+{
+  "name": "Bad Email",
+  "email": "not-an-email",
+  "joinedOn": "2026-12-20"
+}
+
+### 4. Loans and rules - GET all loans
+# expect: 200
+GET {{baseUrl}}/api/loans
+
+### 4. Loans and rules - POST A borrows book (201, dates set by server)
+# @name createLoan
+# expect: 201
+# note: The body sends fake dates on purpose (under both possible field names): the server must ignore them.
+# CHECK THE RESPONSE BY EYE: borrow date must be TODAY and due date must be borrow date + 14 days.
+POST {{baseUrl}}/api/loans
+Content-Type: application/json
+
+{
+  "bookId": {{createBook.response.body.$.id}},
+  "memberId": {{createMemberA.response.body.$.id}},
+  "loanDate": "2000-01-01",
+  "dueDate": "2000-01-02",
+  "borrowedOn": "2000-01-01",
+  "dueOn": "2000-01-02"
+}
+
+### 4. Loans and rules - GET loan by id (200)
+# expect: 200
+GET {{baseUrl}}/api/loans/{{createLoan.response.body.$.id}}
+
+### 4. Loans and rules - GET /members/{id}/loans (200)
+# expect: 200
+GET {{baseUrl}}/api/members/{{createMemberA.response.body.$.id}}/loans
+
+### 4. Loans and rules - ERROR 409 (rule 3) - A borrows the same book again, not returned yet
+# expect: 409
+POST {{baseUrl}}/api/loans
+Content-Type: application/json
+
+{
+  "bookId": {{createBook.response.body.$.id}},
+  "memberId": {{createMemberA.response.body.$.id}}
+}
+
+### 4. Loans and rules - PUT return loan (200)
+# expect: 200
+PUT {{baseUrl}}/api/loans/{{createLoan.response.body.$.id}}/return
+
+### 4. Loans and rules - ERROR 409 (rule 4) - return a loan that is already returned
+# expect: 409
+PUT {{baseUrl}}/api/loans/{{createLoan.response.body.$.id}}/return
+
+### 4. Loans and rules - POST A borrows the same book again after returning it (201)
+# @name createLoan2
+# expect: 201
+POST {{baseUrl}}/api/loans
+Content-Type: application/json
+
+{
+  "bookId": {{createBook.response.body.$.id}},
+  "memberId": {{createMemberA.response.body.$.id}}
+}
+
+### 4. Loans and rules - POST A borrows the 1-copy book (201)
+# @name createSingleLoan
+# expect: 201
+POST {{baseUrl}}/api/loans
+Content-Type: application/json
+
+{
+  "bookId": {{createSingleBook.response.body.$.id}},
+  "memberId": {{createMemberA.response.body.$.id}}
+}
+
+### 4. Loans and rules - ERROR 409 (rule 2) - B borrows the 1-copy book, no copies left
+# expect: 409
+POST {{baseUrl}}/api/loans
+Content-Type: application/json
+
+{
+  "bookId": {{createSingleBook.response.body.$.id}},
+  "memberId": {{createMemberB.response.body.$.id}}
+}
+
+### 4. Loans and rules - PUT return the 1-copy loan (200)
+# expect: 200
+PUT {{baseUrl}}/api/loans/{{createSingleLoan.response.body.$.id}}/return
+
+### 4. Loans and rules - POST B borrows the 1-copy book, copy is free again (201)
+# @name createSingleLoan2
+# expect: 201
+POST {{baseUrl}}/api/loans
+Content-Type: application/json
+
+{
+  "bookId": {{createSingleBook.response.body.$.id}},
+  "memberId": {{createMemberB.response.body.$.id}}
+}
+
+### 4. Loans and rules - DELETE loan (204)
+# expect: 204
+DELETE {{baseUrl}}/api/loans/{{createSingleLoan2.response.body.$.id}}
+
+### 4. Loans and rules - ERROR 404 - GET the loan that was just deleted
+# expect: 404
+GET {{baseUrl}}/api/loans/{{createSingleLoan2.response.body.$.id}}
+
+### 4. Loans and rules - ERROR 404 - GET loan not found
+# expect: 404
+GET {{baseUrl}}/api/loans/9999
+
+### 4. Loans and rules - ERROR 404 - DELETE loan not found
+# expect: 404
+DELETE {{baseUrl}}/api/loans/9999
+
+### 4. Loans and rules - ERROR 404 - PUT return loan not found
+# expect: 404
+PUT {{baseUrl}}/api/loans/9999/return
+
+### 4. Loans and rules - ERROR 404 - GET loans of member not found
+# expect: 404
+GET {{baseUrl}}/api/members/9999/loans
+
+### 4. Loans and rules - ERROR 404 - POST loan with book id that does not exist
+# expect: 404
+POST {{baseUrl}}/api/loans
+Content-Type: application/json
+
+{
+  "bookId": 9999,
+  "memberId": {{createMemberA.response.body.$.id}}
+}
+
+### 4. Loans and rules - ERROR 404 - POST loan with member id that does not exist
+# expect: 404
+POST {{baseUrl}}/api/loans
+Content-Type: application/json
+
+{
+  "bookId": {{createBook.response.body.$.id}},
+  "memberId": 9999
+}
+
+### 4. Loans and rules - ERROR 400 - POST loan with empty body
+# expect: 400
+POST {{baseUrl}}/api/loans
+Content-Type: application/json
+
+{}
+
+### 4. Loans and rules - ERROR 405 - PUT /loans/{id} is not allowed (only GET, POST, DELETE)
+# expect: 405
+PUT {{baseUrl}}/api/loans/{{createLoan.response.body.$.id}}
+Content-Type: application/json
+
+{
+  "bookId": {{createBook.response.body.$.id}},
+  "memberId": {{createMemberA.response.body.$.id}}
+}
+
+### 5. Delete blocked by related rows (409) - ERROR 409 - DELETE author that still has books
+# expect: 409
+DELETE {{baseUrl}}/api/authors/{{createAuthor.response.body.$.id}}
+
+### 5. Delete blocked by related rows (409) - ERROR 409 - DELETE book that still has loans
+# expect: 409
+DELETE {{baseUrl}}/api/books/{{createBook.response.body.$.id}}
+
+### 5. Delete blocked by related rows (409) - ERROR 409 - DELETE member that still has loans
+# expect: 409
+DELETE {{baseUrl}}/api/members/{{createMemberA.response.body.$.id}}
+
+### 6. Cleanup (DELETE 204) - DELETE loan 1
+# expect: 204
+DELETE {{baseUrl}}/api/loans/{{createLoan.response.body.$.id}}
+
+### 6. Cleanup (DELETE 204) - DELETE loan 2
+# expect: 204
+DELETE {{baseUrl}}/api/loans/{{createLoan2.response.body.$.id}}
+
+### 6. Cleanup (DELETE 204) - DELETE loan 3
+# expect: 204
+DELETE {{baseUrl}}/api/loans/{{createSingleLoan.response.body.$.id}}
+
+### 6. Cleanup (DELETE 204) - DELETE book
+# expect: 204
+DELETE {{baseUrl}}/api/books/{{createBook.response.body.$.id}}
+
+### 6. Cleanup (DELETE 204) - DELETE 1-copy book
+# expect: 204
+DELETE {{baseUrl}}/api/books/{{createSingleBook.response.body.$.id}}
+
+### 6. Cleanup (DELETE 204) - DELETE member A
+# expect: 204
+DELETE {{baseUrl}}/api/members/{{createMemberA.response.body.$.id}}
+
+### 6. Cleanup (DELETE 204) - DELETE member B
+# expect: 204
+DELETE {{baseUrl}}/api/members/{{createMemberB.response.body.$.id}}
+
+### 6. Cleanup (DELETE 204) - DELETE author
+# expect: 204
+DELETE {{baseUrl}}/api/authors/{{createAuthor.response.body.$.id}}
+
+### 6. Cleanup (DELETE 204) - ERROR 404 - GET the deleted author
+# expect: 404
+GET {{baseUrl}}/api/authors/{{createAuthor.response.body.$.id}}
