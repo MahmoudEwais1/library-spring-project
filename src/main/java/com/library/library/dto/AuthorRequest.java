@@ -1,3 +1,6 @@
 package com.library.library.dto;
 
-public record AuthorRequest(String name) {}
+import jakarta.validation.constraints.NotBlank;
+
+public record AuthorRequest(
+        @NotBlank(message = "name is required") String name) {}
