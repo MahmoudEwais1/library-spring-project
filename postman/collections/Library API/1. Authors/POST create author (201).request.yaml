@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{baseUrl}}/api/authors"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Test Author",
+      "country": "Egypt"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code is 201", () => pm.response.to.have.status(201));
+      pm.collectionVariables.set("authorId", pm.response.json().id);
+      pm.test("name is Test Author", () => pm.expect(pm.response.json().name).to.eql("Test Author"));
+    language: text/javascript
+order: 2000

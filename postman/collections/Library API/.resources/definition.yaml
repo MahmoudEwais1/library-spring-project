@@ -1,0 +1,18 @@
+$kind: collection
+description: Run the whole collection in order (Collection Runner). Every request has tests. Folders 1-4 create data and test rules 1-4, folder 5 tests delete conflicts, folder 6 cleans up. baseUrl is a collection variable (no trailing slash).
+variables:
+  baseUrl: http://localhost:8080
+  authorId: ""
+  bookId: ""
+  singleBookId: ""
+  memberId: ""
+  memberId2: ""
+  loanId: ""
+  loanId2: ""
+  singleLoanId: ""
+  singleLoanId2: ""
+  bookIsbn: ""
+  singleIsbn: ""
+  tmpIsbn: ""
+  memberEmailA: ""
+  memberEmailB: ""

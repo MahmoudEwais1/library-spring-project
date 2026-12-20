@@ -1,0 +1,39 @@
+$kind: http-request
+description: "The body sends fake dates (under both possible field names) on purpose: the server must ignore them and set borrow date = today, due date = +14 days."
+url: "{{baseUrl}}/api/loans"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "bookId": {{bookId}},
+      "memberId": {{memberId}},
+      "loanDate": "2000-01-01",
+      "dueDate": "2000-01-02",
+      "borrowedOn": "2000-01-01",
+      "dueOn": "2000-01-02"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code is 201", () => pm.response.to.have.status(201));
+      pm.collectionVariables.set("loanId", pm.response.json().id);
+      pm.test("returned is False", () => pm.expect(pm.response.json().returned).to.eql(false));
+      pm.test("Server sets borrow date = today and due date = +14 days (client values ignored)", () => {
+          const j = pm.response.json();
+          const borrowed = j.loanDate || j.borrowedOn;
+          const due = j.dueDate || j.dueOn;
+          pm.expect(borrowed, "borrow date field").to.be.a("string");
+          pm.expect(due, "due date field").to.be.a("string");
+          pm.expect(borrowed, "client borrow date must be ignored").to.not.eql("2000-01-01");
+          const day = s => Date.parse(s + "T00:00:00Z") / 86400000;
+          // use the server clock (Date header, UTC); allow 1 day of timezone difference
+          const hdr = pm.response.headers.get("Date");
+          const today = Math.floor((hdr ? Date.parse(hdr) : Date.now()) / 86400000);
+          pm.expect(Math.abs(day(borrowed) - today), "borrow date is today").to.be.at.most(1);
+          pm.expect(day(due) - day(borrowed), "due date is +14 days").to.eql(14);
+      });
+    language: text/javascript
+order: 2000

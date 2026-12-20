@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{baseUrl}}/api/authors"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{ "name": "Broken'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code is 400", () => pm.response.to.have.status(400));
+      pm.test("Error body has status and a readable message", () => {
+          const j = pm.response.json();
+          pm.expect(j.status).to.eql(400);
+          pm.expect(j.message).to.be.a("string").and.not.empty;
+      });
+    language: text/javascript
+order: 11000

@@ -1,0 +1,23 @@
+$kind: http-request
+url: "{{baseUrl}}/api/loans"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "bookId": 9999,
+      "memberId": {{memberId}}
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code is 404", () => pm.response.to.have.status(404));
+      pm.test("Error body has status and a readable message", () => {
+          const j = pm.response.json();
+          pm.expect(j.status).to.eql(404);
+          pm.expect(j.message).to.be.a("string").and.not.empty;
+      });
+    language: text/javascript
+order: 19000

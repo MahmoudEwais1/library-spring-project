@@ -1,0 +1,14 @@
+$kind: http-request
+name: GET /members/{id}/loans (200)
+url: "{{baseUrl}}/api/members/{{memberId}}/loans"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code is 200", () => pm.response.to.have.status(200));
+      pm.test("Body is an array", () => pm.expect(pm.response.json()).to.be.an("array"));
+      pm.test("List contains the expected id", () => {
+          pm.expect(pm.response.json().map(x => x.id)).to.include(Number(pm.collectionVariables.get("loanId")));
+      });
+    language: text/javascript
+order: 4000

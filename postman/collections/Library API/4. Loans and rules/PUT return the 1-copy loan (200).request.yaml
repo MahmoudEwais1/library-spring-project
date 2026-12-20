@@ -1,0 +1,10 @@
+$kind: http-request
+url: "{{baseUrl}}/api/loans/{{singleLoanId}}/return"
+method: PUT
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code is 200", () => pm.response.to.have.status(200));
+      pm.test("returned is True", () => pm.expect(pm.response.json().returned).to.eql(true));
+    language: text/javascript
+order: 11000

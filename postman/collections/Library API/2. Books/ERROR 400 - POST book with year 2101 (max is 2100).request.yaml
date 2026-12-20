@@ -1,0 +1,29 @@
+$kind: http-request
+url: "{{baseUrl}}/api/books"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "title": "Too New",
+      "isbn": "VALID-ISBN-1",
+      "publishedYear": 2101,
+      "copies": 1,
+      "authorId": {{authorId}}
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code is 400", () => pm.response.to.have.status(400));
+      pm.test("Error body has status and a readable message", () => {
+          const j = pm.response.json();
+          pm.expect(j.status).to.eql(400);
+          pm.expect(j.message).to.be.a("string").and.not.empty;
+      });
+      pm.test("Body lists the invalid field: publishedYear", () => {
+          pm.expect(pm.response.json().fields).to.have.property("publishedYear");
+      });
+    language: text/javascript
+order: 13000

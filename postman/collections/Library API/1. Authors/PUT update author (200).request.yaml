@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{baseUrl}}/api/authors/{{authorId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Test Author Updated",
+      "country": "Egypt"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code is 200", () => pm.response.to.have.status(200));
+      pm.test("name is Test Author Updated", () => pm.expect(pm.response.json().name).to.eql("Test Author Updated"));
+    language: text/javascript
+order: 4000

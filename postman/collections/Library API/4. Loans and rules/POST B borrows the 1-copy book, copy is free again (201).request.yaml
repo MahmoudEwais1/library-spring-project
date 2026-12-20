@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{baseUrl}}/api/loans"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "bookId": {{singleBookId}},
+      "memberId": {{memberId2}}
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code is 201", () => pm.response.to.have.status(201));
+      pm.collectionVariables.set("singleLoanId2", pm.response.json().id);
+    language: text/javascript
+order: 12000

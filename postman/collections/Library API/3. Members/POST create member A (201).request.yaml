@@ -1,0 +1,24 @@
+$kind: http-request
+url: "{{baseUrl}}/api/members"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Test Member A",
+      "email": "{{memberEmailA}}",
+      "joinedOn": "2026-12-20"
+    }
+scripts:
+  - type: beforeRequest
+    code: pm.collectionVariables.set("memberEmailA", "member.a." + Date.now() + "@example.com");
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test("Status code is 201", () => pm.response.to.have.status(201));
+      pm.collectionVariables.set("memberId", pm.response.json().id);
+      pm.test("name is Test Member A", () => pm.expect(pm.response.json().name).to.eql("Test Member A"));
+    language: text/javascript
+order: 2000

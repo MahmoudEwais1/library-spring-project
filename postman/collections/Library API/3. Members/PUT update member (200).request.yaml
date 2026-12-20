@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{baseUrl}}/api/members/{{memberId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Test Member A Updated",
+      "email": "{{memberEmailA}}",
+      "joinedOn": "2026-12-20"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code is 200", () => pm.response.to.have.status(200));
+      pm.test("name is Test Member A Updated", () => pm.expect(pm.response.json().name).to.eql("Test Member A Updated"));
+    language: text/javascript
+order: 5000

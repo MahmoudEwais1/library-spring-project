@@ -1,0 +1,25 @@
+$kind: http-request
+url: "{{baseUrl}}/api/books"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "title": "Single Copy Book",
+      "isbn": "{{singleIsbn}}",
+      "publishedYear": 2021,
+      "copies": 1,
+      "authorId": {{authorId}}
+    }
+scripts:
+  - type: beforeRequest
+    code: pm.collectionVariables.set("singleIsbn", "S" + Date.now());
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test("Status code is 201", () => pm.response.to.have.status(201));
+      pm.collectionVariables.set("singleBookId", pm.response.json().id);
+    language: text/javascript
+order: 3000

@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{baseUrl}}/api/authors/{{authorId}}"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code is 200", () => pm.response.to.have.status(200));
+      pm.test("Returned id matches", () => {
+          pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get("authorId")));
+      });
+    language: text/javascript
+order: 3000

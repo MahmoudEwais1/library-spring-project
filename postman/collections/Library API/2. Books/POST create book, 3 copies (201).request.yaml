@@ -1,0 +1,30 @@
+$kind: http-request
+url: "{{baseUrl}}/api/books"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "title": "Test Book",
+      "isbn": "{{bookIsbn}}",
+      "publishedYear": 2020,
+      "copies": 3,
+      "authorId": {{authorId}}
+    }
+scripts:
+  - type: beforeRequest
+    code: pm.collectionVariables.set("bookIsbn", "M" + Date.now());
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test("Status code is 201", () => pm.response.to.have.status(201));
+      pm.collectionVariables.set("bookId", pm.response.json().id);
+      pm.test("isbn and copies saved", () => {
+          const j = pm.response.json();
+          pm.expect(j.isbn).to.eql(pm.collectionVariables.get("bookIsbn"));
+          pm.expect(j.copies).to.eql(3);
+      });
+    language: text/javascript
+order: 2000

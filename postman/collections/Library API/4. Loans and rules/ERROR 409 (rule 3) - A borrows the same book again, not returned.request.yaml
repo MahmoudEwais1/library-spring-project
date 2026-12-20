@@ -1,0 +1,24 @@
+$kind: http-request
+name: ERROR 409 (rule 3) - A borrows the same book again, not returned yet
+url: "{{baseUrl}}/api/loans"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "bookId": {{bookId}},
+      "memberId": {{memberId}}
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code is 409", () => pm.response.to.have.status(409));
+      pm.test("Error body has status and a readable message", () => {
+          const j = pm.response.json();
+          pm.expect(j.status).to.eql(409);
+          pm.expect(j.message).to.be.a("string").and.not.empty;
+      });
+    language: text/javascript
+order: 5000

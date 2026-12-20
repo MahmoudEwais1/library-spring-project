@@ -1,0 +1,18 @@
+$kind: http-request
+name: ERROR 405 - PUT /loans/{id} is not allowed (only GET, POST, DELETE)
+url: "{{baseUrl}}/api/loans/{{loanId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "bookId": {{bookId}},
+      "memberId": {{memberId}}
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test("Status code is 405", () => pm.response.to.have.status(405));
+    language: text/javascript
+order: 22000
