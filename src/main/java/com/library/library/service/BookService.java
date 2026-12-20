@@ -1,7 +1,10 @@
 package com.library.library.service;
 
-import com.library.library.dto.*;
-import com.library.library.Entities.*;
+import com.library.library.Entities.Author;
+import com.library.library.Entities.Book;
+import com.library.library.dto.BookRequest;
+import com.library.library.dto.BookResponse;
+import com.library.library.exception.ConflictException;
 import com.library.library.exception.ResourceNotFoundException;
 import com.library.library.repository.BookRepository;
 import lombok.RequiredArgsConstructor;
@@ -38,6 +41,9 @@ public class BookService {
     public BookResponse getById(Long id) { return toResponse(find(id)); }
 
     public BookResponse create(BookRequest r) {
+        if (repository.existsByIsbn(r.isbn())) {
+            throw new ConflictException("Book with ISBN " + r.isbn() + " already exists");
+        }
         Author author = authorService.find(r.authorId());
         Book book = new Book();
         apply(book, r, author);
@@ -46,6 +52,9 @@ public class BookService {
 
     public BookResponse update(Long id, BookRequest r) {
         Book book = find(id);
+        if (repository.existsByIsbnAndIdNot(r.isbn(), id)) {
+            throw new ConflictException("Book with ISBN " + r.isbn() + " already exists");
+        }
         Author author = authorService.find(r.authorId());
         apply(book, r, author);
         return toResponse(repository.save(book));
