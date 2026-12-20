@@ -37,7 +37,7 @@ public class MemberService {
         Member member = new Member();
         member.setName(request.name());
         member.setEmail(request.email());
-        member.setJoinedOn(LocalDate.now());
+        member.setJoinedOn(request.joinedOn() != null ? request.joinedOn() : LocalDate.now());
         return MemberResponse.from(members.save(member));
     }
 
@@ -46,6 +46,9 @@ public class MemberService {
         Member member = members.findForUpdate(id).orElseThrow(() -> notFound(id));
         member.setName(request.name());
         member.setEmail(request.email());
+        if (request.joinedOn() != null) {
+            member.setJoinedOn(request.joinedOn());
+        }
         return MemberResponse.from(members.save(member));
     }
 

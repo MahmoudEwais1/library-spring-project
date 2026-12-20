@@ -12,6 +12,8 @@ import org.springframework.data.repository.query.Param;
 public interface LoanRepository extends JpaRepository<Loan, Long> {
     long countByBookIdAndReturnedFalse(Long bookId);
 
+    boolean existsByBookId(Long bookId);
+
     boolean existsByBookIdAndMemberIdAndReturnedFalse(Long bookId, Long memberId);
 
     boolean existsByMemberId(Long memberId);

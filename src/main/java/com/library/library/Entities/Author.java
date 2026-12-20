@@ -15,4 +15,7 @@ public class Author {
 
     @Column(nullable = false)
     private String name;
+
+    @Column(length = 60)
+    private String country;
 }

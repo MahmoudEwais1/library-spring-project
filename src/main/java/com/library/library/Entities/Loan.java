@@ -23,11 +23,11 @@ public class Loan {
     @JoinColumn(name = "member_id", nullable = false)
     private Member member;
 
-    @Column(name = "loan_date")
-    private LocalDate loanDate;
+    @Column(name = "borrowed_on")
+    private LocalDate borrowedOn;
 
-    @Column(name = "due_date")
-    private LocalDate dueDate;
+    @Column(name = "due_on")
+    private LocalDate dueOn;
 
     private boolean returned;
 }

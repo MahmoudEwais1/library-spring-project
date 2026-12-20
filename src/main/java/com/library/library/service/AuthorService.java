@@ -2,8 +2,10 @@ package com.library.library.service;
 
 import com.library.library.dto.*;
 import com.library.library.Entities.Author;
+import com.library.library.exception.ConflictException;
 import com.library.library.exception.ResourceNotFoundException;
 import com.library.library.repository.AuthorRepository;
+import com.library.library.repository.BookRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,6 +18,7 @@ import java.util.List;
 public class AuthorService {
 
     private final AuthorRepository repository;
+    private final BookRepository bookRepository;
 
     @Transactional(readOnly = true)
     public Author find(Long id) {
@@ -36,22 +39,26 @@ public class AuthorService {
     public AuthorResponse create(AuthorRequest request) {
         Author author = new Author();
         author.setName(request.name());
+        author.setCountry(request.country());
         return toResponse(repository.save(author));
     }
 
     public AuthorResponse update(Long id, AuthorRequest request) {
         Author author = find(id);
         author.setName(request.name());
+        author.setCountry(request.country());
         return toResponse(repository.save(author));
     }
 
     public void delete(Long id) {
         Author author = find(id);
+        if (bookRepository.existsByAuthorId(id)) {
+            throw new ConflictException("Cannot delete author: books still reference this author");
+        }
         repository.delete(author);
-        repository.flush(); // بيخلي الـ 409 يظهر هنا لو عليه كتب
     }
 
     private AuthorResponse toResponse(Author a) {
-        return new AuthorResponse(a.getId(), a.getName());
+        return new AuthorResponse(a.getId(), a.getName(), a.getCountry());
     }
 }

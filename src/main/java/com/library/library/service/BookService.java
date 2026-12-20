@@ -7,6 +7,7 @@ import com.library.library.dto.BookResponse;
 import com.library.library.exception.ConflictException;
 import com.library.library.exception.ResourceNotFoundException;
 import com.library.library.repository.BookRepository;
+import com.library.library.repository.LoanRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,6 +21,7 @@ public class BookService {
 
     private final BookRepository repository;
     private final AuthorService authorService;
+    private final LoanRepository loanRepository;
 
     @Transactional(readOnly = true)
     public Book find(Long id) {
@@ -41,10 +43,10 @@ public class BookService {
     public BookResponse getById(Long id) { return toResponse(find(id)); }
 
     public BookResponse create(BookRequest r) {
+        Author author = authorService.find(r.authorId());
         if (repository.existsByIsbn(r.isbn())) {
             throw new ConflictException("Book with ISBN " + r.isbn() + " already exists");
         }
-        Author author = authorService.find(r.authorId());
         Book book = new Book();
         apply(book, r, author);
         return toResponse(repository.save(book));
@@ -52,16 +54,19 @@ public class BookService {
 
     public BookResponse update(Long id, BookRequest r) {
         Book book = find(id);
+        Author author = authorService.find(r.authorId());
         if (repository.existsByIsbnAndIdNot(r.isbn(), id)) {
             throw new ConflictException("Book with ISBN " + r.isbn() + " already exists");
         }
-        Author author = authorService.find(r.authorId());
         apply(book, r, author);
         return toResponse(repository.save(book));
     }
 
     public void delete(Long id) {
         Book book = find(id);
+        if (loanRepository.existsByBookId(id)) {
+            throw new ConflictException("Cannot delete book: loans still reference this book");
+        }
         repository.delete(book);
         repository.flush();
     }

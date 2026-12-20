@@ -66,8 +66,8 @@ public class LoanService {
         Loan loan = new Loan();
         loan.setBook(book);
         loan.setMember(member);
-        loan.setLoanDate(today);
-        loan.setDueDate(today.plusDays(14));
+        loan.setBorrowedOn(today);
+        loan.setDueOn(today.plusDays(14));
         loan.setReturned(false);
         return LoanResponse.from(loans.save(loan));
     }

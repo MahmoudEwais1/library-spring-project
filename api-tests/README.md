@@ -40,12 +40,10 @@ If a `{{createAuthor.response.body.$.id}}` reference shows red in your editor, u
 | Delete blocked by related rows: author with books, book with loans, member with loans (409) | Folder 5 |
 | DELETE returns 204 for all four entities | Folder 6 |
 
-## JSON field names I assumed (please confirm with Person 1 and Person 2)
+## JSON field names (match the API/DTOs)
 - Author: `name`, `country`
 - Book: `title`, `isbn`, `publishedYear`, `copies`, `authorId`
 - Member: `name`, `email`, `joinedOn`
 - Loan request: `bookId`, `memberId`
-- Loan response: `id`, `returned`, and the two dates as `loanDate`/`dueDate` (or `borrowedOn`/`dueOn`, both are accepted by the date test)
+- Loan response: `id`, `bookId`, `memberId`, `borrowedOn`, `dueOn`, `returned`
 - Error body: `status`, `message`, `fields` (this one matches `ApiError` in the repo)
-
-If a name differs, search and replace it in both files.
