@@ -28,6 +28,11 @@ public class BookService {
     public List<BookResponse> getAll() {
         return repository.findAll().stream().map(this::toResponse).toList();
     }
+    @Transactional(readOnly = true)
+    public List<BookResponse> getByAuthor(Long authorId) {
+        authorService.find(authorId);
+        return repository.findByAuthorId(authorId).stream().map(this::toResponse).toList();
+    }
 
     @Transactional(readOnly = true)
     public BookResponse getById(Long id) { return toResponse(find(id)); }

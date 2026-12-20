@@ -1,7 +1,10 @@
 package com.library.library.controller;
 
-import com.library.library.dto.*;
+import com.library.library.dto.AuthorRequest;
+import com.library.library.dto.AuthorResponse;
+import com.library.library.dto.BookResponse;
 import com.library.library.service.AuthorService;
+import com.library.library.service.BookService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -16,6 +19,12 @@ public class AuthorController {
 
     private final AuthorService service;
 
+    private final BookService bookService;
+
+    @GetMapping("/{id}/books")
+    public List<BookResponse> getBooks(@PathVariable Long id) {
+        return bookService.getByAuthor(id);
+    }
     @GetMapping
     public List<AuthorResponse> getAll() { return service.getAll(); }
 
